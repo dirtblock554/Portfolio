@@ -4242,6 +4242,10 @@ function HeroSection({ isAdmin, demoReelUrl, onEditDemoReel, onResetDemoReel, on
 // thumbnail with a play badge.
 function GalleryCard({ entry, isAdmin, onEdit, onDelete, onClick }) {
   const [isHovered, setIsHovered] = useState(false);
+  // A tile is sized by its image, so a failed load used to collapse it to the
+  // height of its own border — a coral sliver with a title underneath. The
+  // placeholder keeps the tile's shape and names the piece instead.
+  const [imageFailed, setImageFailed] = useState(false);
   const firstItem = entry.media?.[0];
   const thumbnailUrl = firstItem?.type === "image" ? firstItem.url : getYouTubeThumbnail(firstItem?.url);
   const isVideo = firstItem?.type === "video";
@@ -4284,20 +4288,49 @@ function GalleryCard({ entry, isAdmin, onEdit, onDelete, onClick }) {
           border: `2px solid ${colors.coral}`,
         }}
       >
-        <img
-          src={thumbnailUrl}
-          alt={entry.title}
-          draggable={false}
-          loading="lazy"
-          decoding="async"
-          style={{
-            width: "100%",
-            display: "block",
-            transform: isHovered ? "scale(1.08)" : "scale(1)",
-            transition: "transform 0.5s ease",
-          }}
-          onError={(e) => { e.target.style.display = "none"; }}
-        />
+        {imageFailed ? (
+          <div
+            style={{
+              width: "100%",
+              aspectRatio: "4/3",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              padding: "14px",
+              boxSizing: "border-box",
+            }}
+          >
+            <span
+              style={{
+                fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+                fontSize: "12px",
+                fontWeight: "bold",
+                letterSpacing: "1px",
+                color: colors.cream,
+                opacity: 0.55,
+                textAlign: "center",
+                lineHeight: 1.4,
+              }}
+            >
+              {entry.title}
+            </span>
+          </div>
+        ) : (
+          <img
+            src={thumbnailUrl}
+            alt={entry.title}
+            draggable={false}
+            loading="lazy"
+            decoding="async"
+            style={{
+              width: "100%",
+              display: "block",
+              transform: isHovered ? "scale(1.08)" : "scale(1)",
+              transition: "transform 0.5s ease",
+            }}
+            onError={() => setImageFailed(true)}
+          />
+        )}
 
         {isVideo && (
           <div
