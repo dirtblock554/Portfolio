@@ -5119,11 +5119,62 @@ function PortfolioSection({
   );
 }
 
+// Stands in for the portrait while it loads, and stays if it never arrives.
+// A blank charcoal square gives a visitor no idea whether something is broken
+// or the page simply looks like that, so this says which.
+function PortraitPlaceholder({ state }) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: "10px",
+        backgroundColor: colors.charcoal,
+        padding: "8px",
+        boxSizing: "border-box",
+      }}
+    >
+      {/* Head and shoulders wearing the site's own eye as its face, so the
+          stand-in reads as part of the brand rather than a stock avatar. */}
+      <svg width="58%" viewBox="0 0 200 200" fill="none" aria-hidden="true" style={{ display: "block", maxHeight: "60%" }}>
+        <path d="M26 190 Q26 126, 100 117 Q174 126, 174 190 Z" fill={colors.cream} opacity="0.85" />
+        <circle cx="100" cy="72" r="42" fill={colors.cream} />
+        <path d="M72 72 Q100 50, 128 72 Q100 94, 72 72 Z" fill={colors.coral} />
+        <circle cx="100" cy="72" r="10" fill={colors.charcoal} />
+      </svg>
+
+      <span
+        style={{
+          fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          fontSize: "10px",
+          fontWeight: "bold",
+          letterSpacing: "1px",
+          lineHeight: 1.35,
+          color: colors.cream,
+          opacity: 0.6,
+          textAlign: "center",
+        }}
+      >
+        {state === "failed" ? "PHOTO UNAVAILABLE" : "LOADING PHOTO…"}
+      </span>
+    </div>
+  );
+}
+
 // About Page
 function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhoto, bio, onEditBio, onResetBio }) {
   const displayPhotoUrl = photoUrl || portfolioData.about.photoUrl;
   const displayBio = bio || portfolioData.about.bio;
   const photoInputRef = useRef(null);
+  // "loading" until the image reports back, so a new upload shows the
+  // stand-in again rather than the previous photo.
+  const [photoState, setPhotoState] = useState("loading");
+
+  useEffect(() => { setPhotoState("loading"); }, [displayPhotoUrl]);
 
   return (
     <div
@@ -5179,13 +5230,20 @@ function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhot
             <div style={{ position: "absolute", bottom: "-10px", right: "-10px", width: "30px", height: "30px", borderBottom: `3px solid ${colors.coral}`, borderRight: `3px solid ${colors.coral}` }} />
 
             <div style={{ aspectRatio: "1/1", border: `2px solid ${colors.cream}`, overflow: "hidden", position: "relative", backgroundColor: colors.charcoal }}>
+              {photoState !== "loaded" && <PortraitPlaceholder state={photoState} />}
               <img
                 src={displayPhotoUrl}
                 alt="Zach Foster"
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                onError={(e) => {
-                  e.target.style.display = 'none';
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  position: "relative",
+                  opacity: photoState === "loaded" ? 1 : 0,
+                  transition: "opacity 0.35s ease",
                 }}
+                onLoad={() => setPhotoState("loaded")}
+                onError={() => setPhotoState("failed")}
               />
               {isAdmin && (
                 <div style={{ position: "absolute", bottom: "10px", right: "10px", display: "flex", gap: "8px" }}>
