@@ -3771,7 +3771,12 @@ function HeroSection({ isAdmin, demoReelUrl, onEditDemoReel, onResetDemoReel, on
   const [hasRoomForCue, setHasRoomForCue] = useState(
     typeof window === 'undefined' || window.innerHeight >= 600
   );
-  const displayDemoReelUrl = demoReelUrl || portfolioData.demoReelUrl;
+  // Accept any YouTube link, not just a pre-built embed URL: a share link
+  // (youtu.be/...), a watch link or a Shorts link all work. youtu.be refuses
+  // to render inside an iframe, so pasting one from the YouTube app left the
+  // reel blank with no error.
+  const rawDemoReelUrl = demoReelUrl || portfolioData.demoReelUrl;
+  const displayDemoReelUrl = getYouTubeEmbedUrl(rawDemoReelUrl) || rawDemoReelUrl;
 
   // The intro fills the screen on every size and the reel starts below the
   // fold, so it fades in on first sight regardless of device.
@@ -5528,7 +5533,7 @@ export default function App() {
   };
 
   const handleEditDemoReel = () => {
-    const newUrl = window.prompt("Enter new YouTube embed URL:\n(Format: https://www.youtube.com/embed/VIDEO_ID)", customDemoReelUrl || portfolioData.demoReelUrl);
+    const newUrl = window.prompt("Enter the YouTube link for your demo reel:\n(Any form works — a Share link, a watch link, or an embed URL)", customDemoReelUrl || portfolioData.demoReelUrl);
     if (newUrl !== null && newUrl.trim() !== "") {
       setCustomDemoReelUrl(newUrl.trim());
       pushSettings({ demoReelUrl: newUrl.trim() });
