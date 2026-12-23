@@ -2052,6 +2052,24 @@ function AnimationCard({ animation, onClick, lightMode = false, isAdmin = false,
           {animation.year}
         </span>
       </div>
+
+      {/* Reach is the strongest thing these pieces carry and it was buried in
+          the description, where it was only read by someone who had already
+          opened the piece. */}
+      {animation.stats && (
+        <div
+          style={{
+            marginTop: isMobile ? "4px" : "6px",
+            fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+            fontSize: isMobile ? "10px" : "12px",
+            letterSpacing: "0.5px",
+            color: lightMode ? colors.charcoal : colors.cream,
+            opacity: 0.6,
+          }}
+        >
+          {animation.stats}
+        </div>
+      )}
     </div>
   );
 }
@@ -2225,6 +2243,21 @@ function AnimationModal({ isOpen, onClose, animation }) {
               >
                 {animation.description}
               </p>
+
+              {animation.stats && (
+                <p
+                  style={{
+                    fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+                    fontSize: "13px",
+                    fontWeight: "bold",
+                    letterSpacing: "1px",
+                    color: colors.coral,
+                    margin: "14px 0 0",
+                  }}
+                >
+                  {animation.stats}
+                </p>
+              )}
             </div>
           </div>
         </div>
@@ -2435,6 +2468,7 @@ function AnimationEditor({ animation, onSave, onClose }) {
     thumbnail: "",
     description: "",
     duration: "",
+    stats: "",
     aspectRatio: "widescreen",
   });
 
@@ -2550,6 +2584,15 @@ function AnimationEditor({ animation, onSave, onClose }) {
               />
             </div>
           </div>
+
+          <label style={labelStyle}>REACH (optional)</label>
+          <input
+            type="text"
+            value={formData.stats || ""}
+            onChange={(e) => setFormData({ ...formData, stats: e.target.value })}
+            placeholder="485K views · 73.4K likes"
+            style={inputStyle}
+          />
 
           <label style={labelStyle}>ASPECT RATIO</label>
           <select
@@ -3602,7 +3645,7 @@ function HeroWorkMenuButton({ onClick }) {
 // ============================================
 // CATEGORY MENU (opened from hero + nav hamburgers)
 // ============================================
-function CategoryMenu({ open, onClose, onSelect, activeIndex }) {
+function CategoryMenu({ open, onClose, onSelect, activeIndex, onViewResume }) {
   const [visible, setVisible] = useState(false);
   const activeItemRef = useRef(null);
 
@@ -3746,6 +3789,35 @@ function CategoryMenu({ open, onClose, onSelect, activeIndex }) {
             );
           })}
         </div>
+
+        {/* The resume lived only on the About page, so anyone who came for
+            the work and left never learned it existed. The menu is where
+            people look for the rest of a site. */}
+        <div style={{ display: "flex", alignItems: "center", gap: "10px", margin: "20px 0 14px", opacity: 0.35 }}>
+          <div style={{ flex: 1, height: "1px", backgroundColor: colors.cream }} />
+          <div style={{ width: "5px", height: "5px", backgroundColor: colors.cream, transform: "rotate(45deg)" }} />
+          <div style={{ flex: 1, height: "1px", backgroundColor: colors.cream }} />
+        </div>
+
+        <button
+          onClick={onViewResume}
+          style={{
+            background: "none",
+            border: "none",
+            cursor: "pointer",
+            padding: "6px 12px",
+            fontFamily: "'Bebas Neue', Impact, 'Arial Black', sans-serif",
+            fontSize: "clamp(20px, 3.4vw, 24px)",
+            letterSpacing: "3px",
+            color: colors.cream,
+            transition: "color 0.2s ease, transform 0.2s ease",
+            WebkitTapHighlightColor: "transparent",
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.color = colors.coral; e.currentTarget.style.transform = "scale(1.06)"; }}
+          onMouseLeave={(e) => { e.currentTarget.style.color = colors.cream; e.currentTarget.style.transform = "scale(1)"; }}
+        >
+          RÉSUMÉ
+        </button>
 
         <button
           onClick={onClose}
@@ -5609,8 +5681,11 @@ function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhot
                 )}
               </div>
 
+              {/* Contact used to be asked for three times on this page: here,
+                  again under GET IN TOUCH, and again in the footer. The ask
+                  now happens once, at the end; this slot keeps the action
+                  that is actually distinct. */}
               <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "12px", marginBottom: "8px", flexWrap: "wrap" }}>
-                <ContactButton inverted />
                 <button
                   onClick={onViewResume}
                   style={{
@@ -5825,6 +5900,13 @@ export default function App() {
   const [galleryEditor, setGalleryEditor] = useState(null); // { category, entry: object|null }
   const [activeCategory, setActiveCategory] = useState(0);
   const [workMenuOpen, setWorkMenuOpen] = useState(false);
+
+  // Reached from the About page and from the work menu, so it lives here.
+  const showResume = () => {
+    setCurrentPage("resume");
+    setWorkMenuOpen(false);
+    window.scrollTo({ top: 0 });
+  };
 
   // Track if data has been loaded from Firebase
   const firebaseLoadedRef = useRef(false);
@@ -6291,7 +6373,7 @@ export default function App() {
             statement={customStatement}
             onEditStatement={handleEditStatement}
             onResetStatement={handleResetStatement}
-            onViewResume={() => { setCurrentPage("resume"); window.scrollTo({ top: 0 }); }}
+            onViewResume={showResume}
             onEditBio={handleEditBio}
             onResetBio={handleResetBio}
           />
@@ -6330,6 +6412,7 @@ export default function App() {
         onClose={() => setWorkMenuOpen(false)}
         onSelect={handleCategorySelect}
         activeIndex={activeCategory}
+        onViewResume={showResume}
       />
     </div>
   );
