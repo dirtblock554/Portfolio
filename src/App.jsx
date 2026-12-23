@@ -4807,6 +4807,14 @@ function PortfolioSection({
 
   const cardGap = isMobile ? "12px" : "24px";
 
+  // How many entries sit behind each category, so a visitor can see there is
+  // more here than the one panel in front of them.
+  const panelCount = (panel) => {
+    if (panel.type === "animations") return animations.length;
+    if (panel.type === "achievements") return achievements.length;
+    return (galleries[panel.key] || []).length;
+  };
+
   // Title positions relative to the active panel: 0 is centred, ±1 sit faded
   // at the edges as clickable hints, anything further is parked offscreen.
   const titleStyleFor = (index) => {
@@ -4914,6 +4922,17 @@ function PortfolioSection({
                 }}
               >
                 {SHOWCASE_PANELS[activeIndex].title}
+                <span
+                  style={{
+                    fontSize: "0.5em",
+                    letterSpacing: "1px",
+                    color: colors.coral,
+                    marginLeft: "10px",
+                    verticalAlign: "super",
+                  }}
+                >
+                  {panelCount(SHOWCASE_PANELS[activeIndex])}
+                </span>
               </span>
               {activeIndex > 0 && (
                 <button
@@ -4940,16 +4959,78 @@ function PortfolioSection({
                 key={panel.key}
                 onClick={() => setActiveIndex(index)}
                 style={titleStyleFor(index)}
-                aria-label={`Show ${panel.title.toLowerCase()}`}
+                aria-label={`Show ${panel.title.toLowerCase()}, ${panelCount(panel)} entries`}
               >
                 {panel.title}
+                <span
+                  style={{
+                    fontSize: "0.5em",
+                    letterSpacing: "1px",
+                    color: colors.coral,
+                    marginLeft: "10px",
+                    verticalAlign: "super",
+                  }}
+                >
+                  {panelCount(panel)}
+                </span>
               </button>
             ))
           )}
         </div>
 
-        <div style={{ display: "flex", justifyContent: "center", marginBottom: isMobile ? "32px" : "60px" }}>
+        <div style={{ display: "flex", justifyContent: "center", marginBottom: "18px" }}>
           <GeometricBorder width={150} color={colors.charcoal} />
+        </div>
+
+        {/* One dot per category. Without this the carousel gives no sign that
+            six more categories exist behind the one on screen. Each dot jumps
+            straight to its panel. */}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            gap: "10px",
+            marginBottom: isMobile ? "28px" : "48px",
+          }}
+        >
+          {SHOWCASE_PANELS.map((panel, index) => {
+            const isActive = index === activeIndex;
+            return (
+              <button
+                key={panel.key}
+                onClick={() => setActiveIndex(index)}
+                aria-label={`Show ${panel.title.toLowerCase()}, ${panelCount(panel)} entries`}
+                aria-current={isActive ? "true" : undefined}
+                style={{
+                  // The dot is 8px but the button is 24px, so it stays an
+                  // easy tap target on a phone without crowding the row.
+                  width: "24px",
+                  height: "24px",
+                  padding: 0,
+                  border: "none",
+                  background: "none",
+                  cursor: isActive ? "default" : "pointer",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  WebkitTapHighlightColor: "transparent",
+                }}
+              >
+                <span
+                  style={{
+                    display: "block",
+                    width: isActive ? "10px" : "8px",
+                    height: isActive ? "10px" : "8px",
+                    backgroundColor: isActive ? colors.coral : colors.charcoal,
+                    opacity: isActive ? 1 : 0.25,
+                    transform: "rotate(45deg)",
+                    transition: "all 0.3s ease",
+                  }}
+                />
+              </button>
+            );
+          })}
         </div>
 
         <div
