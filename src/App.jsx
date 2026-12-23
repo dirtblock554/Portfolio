@@ -5187,8 +5187,193 @@ function PortraitPlaceholder({ state }) {
   );
 }
 
+// Everything on the resume that isn't already an entry in the Achievements
+// panel. Experience, awards and selected work are read from that data instead,
+// so the resume can't drift out of step with the site.
+//
+// Deliberately carries no phone number, no home address and no email: this
+// page is public, and the contact route is the site itself.
+const resumeData = {
+  title: "Animator · Motion Designer · Graphic Designer",
+  profile:
+    "BFA Animation graduate with five years of animation and motion design across studio, client and competition work. Specialized in frame-by-frame character animation, with a storytelling instinct that carries into motion graphics, editing and branding.",
+  education: [
+    {
+      title: "Bachelor of Fine Arts, Animation",
+      org: "Arizona State University · Tempe, AZ",
+      when: "May 2024",
+      detail: "Coursework in storytelling, film studies, stop-motion lighting studio, and 3D tools and Rhino fabrication.",
+    },
+    {
+      title: "Disney College Program",
+      org: "Walt Disney World · Orlando, FL",
+      when: "2026",
+    },
+  ],
+  skills: [
+    ["Animation", "Frame-by-frame, character acting, rigging, clean-up and inbetweens, 2D and 3D, pixel art, stop-motion"],
+    ["Motion & video", "Motion graphics, visual effects, compositing, editing, color grading, sound design, titles"],
+    ["Graphic design", "Logos and identity, branding, key art, campaign graphics, typography, layout, posters and signage, UI/UX"],
+    ["Concept & illustration", "Concept design, illustration, digital painting, character design, storyboarding, technical drawing"],
+    ["3D & fabrication", "3D modeling, sculpting, set design, cut-file prep, laser-cut fabrication, woodworking, prop and costume making"],
+    ["Technical & show", "Show lighting, practical setup, show operation, interactive effects, Arduino electronics, soldering"],
+  ],
+  tools: [
+    ["Adobe", "Illustrator, InDesign, Photoshop, After Effects, Premiere Pro, Audition"],
+    ["3D & CAD", "Blender, Maya, Rhino, SketchUp"],
+    ["Design & interactive", "Figma, Rive"],
+  ],
+};
+
+// Resume page. Experience, awards and selected work come straight from the
+// Achievements entries, so maintaining those maintains this too. Styled for
+// the screen, and again under @media print so a recruiter can save a clean
+// PDF without a file needing to exist anywhere.
+function ResumePage({ achievements }) {
+  const byCategory = (cat) => (achievements || []).filter((e) => e && e.category === cat);
+
+  // The entry categories have no "Education" option, so a degree gets filed
+  // under Achievement alongside the project work. Education is listed on its
+  // own below, so degrees are kept out of Selected Work to avoid printing the
+  // same qualification twice. Matched on the title's opening word only: a
+  // project can mention a degree ("Void of Euphoria — BFA Capstone") without
+  // being one.
+  const isDegree = (entry) => /^\s*(bachelor|master|associate)\b/i.test(entry.title || "");
+
+  const sections = [
+    ["EXPERIENCE", byCategory("Experience")],
+    ["AWARDS", byCategory("Award")],
+    ["SELECTED WORK", [...byCategory("Commission"), ...byCategory("Achievement").filter((e) => !isDegree(e))]],
+  ];
+
+  const heading = {
+    fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+    fontSize: "13px",
+    fontWeight: "bold",
+    letterSpacing: "4px",
+    color: colors.coral,
+    margin: "0 0 14px",
+    paddingBottom: "6px",
+    borderBottom: `2px solid ${colors.coral}66`,
+  };
+
+  return (
+    <section className="resume-page" style={{ padding: "40px 20px 80px", position: "relative", zIndex: 1 }}>
+      <style>{`
+        /* Printing turns this into the PDF a recruiter asks for, so the page
+           furniture goes and the colours invert to ink on paper. */
+        @media print {
+          nav, footer, canvas, .no-print { display: none !important; }
+          body, .resume-page { background: #fff !important; }
+          .resume-page { padding: 0 !important; }
+          .resume-page * { color: #111 !important; text-shadow: none !important; }
+          .resume-rule { border-color: #999 !important; }
+          .resume-entry { break-inside: avoid; page-break-inside: avoid; }
+          .resume-sheet { box-shadow: none !important; border: none !important; background: #fff !important; }
+        }
+      `}</style>
+
+      <div
+        className="resume-sheet"
+        style={{
+          maxWidth: "820px",
+          margin: "0 auto",
+          backgroundColor: "rgba(28, 28, 28, 0.78)",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+          border: `1px solid ${colors.coral}44`,
+          padding: "34px 28px",
+          boxSizing: "border-box",
+        }}
+      >
+        <h1
+          style={{
+            fontFamily: "'Notable', sans-serif",
+            fontSize: "clamp(30px, 7vw, 44px)",
+            color: colors.coral,
+            margin: 0,
+            letterSpacing: "2px",
+            lineHeight: 1,
+          }}
+        >
+          ZACH FOSTER
+        </h1>
+        <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", letterSpacing: "2px", color: colors.cream, opacity: 0.8, margin: "10px 0 6px" }}>
+          {resumeData.title}
+        </p>
+        <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "12px", color: colors.cream, opacity: 0.6, margin: 0 }}>
+          quikdraw.art · linkedin.com/in/quikdraw
+        </p>
+
+        <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "14px", lineHeight: 1.7, color: colors.cream, opacity: 0.9, margin: "22px 0 30px" }}>
+          {resumeData.profile}
+        </p>
+
+        {sections.map(([label, entries]) =>
+          entries.length === 0 ? null : (
+            <div key={label} style={{ marginBottom: "30px" }}>
+              <h2 className="resume-rule" style={heading}>{label}</h2>
+              {entries.map((entry) => (
+                <div key={entry.id} className="resume-entry" style={{ marginBottom: "18px" }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
+                    <h3 style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "15px", fontWeight: "bold", color: colors.cream, margin: 0 }}>
+                      {entry.title}
+                    </h3>
+                    {entry.year && (
+                      <span style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", color: colors.coral, flexShrink: 0 }}>
+                        {entry.year}
+                      </span>
+                    )}
+                  </div>
+                  {entry.description && (
+                    <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", lineHeight: 1.65, color: colors.cream, opacity: 0.82, whiteSpace: "pre-wrap", margin: "6px 0 0" }}>
+                      {entry.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )
+        )}
+
+        <div style={{ marginBottom: "30px" }}>
+          <h2 className="resume-rule" style={heading}>EDUCATION</h2>
+          {resumeData.education.map((ed) => (
+            <div key={ed.title} className="resume-entry" style={{ marginBottom: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
+                <h3 style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "15px", fontWeight: "bold", color: colors.cream, margin: 0 }}>{ed.title}</h3>
+                <span style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", color: colors.coral, flexShrink: 0 }}>{ed.when}</span>
+              </div>
+              <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", color: colors.cream, opacity: 0.75, margin: "4px 0 0" }}>{ed.org}</p>
+              {ed.detail && (
+                <p style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", lineHeight: 1.6, color: colors.cream, opacity: 0.72, margin: "4px 0 0" }}>{ed.detail}</p>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {[["SKILLS", resumeData.skills], ["TOOLS", resumeData.tools]].map(([label, rows]) => (
+          <div key={label} style={{ marginBottom: "30px" }}>
+            <h2 className="resume-rule" style={heading}>{label}</h2>
+            {rows.map(([group, items]) => (
+              <div key={group} className="resume-entry" style={{ display: "flex", gap: "14px", marginBottom: "9px", flexWrap: "wrap" }}>
+                <span style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", fontWeight: "bold", color: colors.cream, minWidth: "150px" }}>{group}</span>
+                <span style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "13px", lineHeight: 1.6, color: colors.cream, opacity: 0.8, flex: 1, minWidth: "200px" }}>{items}</span>
+              </div>
+            ))}
+          </div>
+        ))}
+
+        <p className="no-print" style={{ fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif", fontSize: "12px", color: colors.cream, opacity: 0.5, margin: "26px 0 0", textAlign: "center" }}>
+          Print this page to save it as a PDF.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 // About Page
-function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhoto, bio, onEditBio, onResetBio, statement, onEditStatement, onResetStatement }) {
+function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhoto, bio, onEditBio, onResetBio, statement, onEditStatement, onResetStatement, onViewResume }) {
   const displayPhotoUrl = photoUrl || portfolioData.about.photoUrl;
   const displayBio = bio || portfolioData.about.bio;
   const displayStatement = statement || portfolioData.about.statement;
@@ -5424,8 +5609,25 @@ function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhot
                 )}
               </div>
 
-              <div style={{ display: "flex", justifyContent: "center", gap: "16px", marginBottom: "8px" }}>
+              <div style={{ display: "flex", justifyContent: "center", alignItems: "center", gap: "12px", marginBottom: "8px", flexWrap: "wrap" }}>
                 <ContactButton inverted />
+                <button
+                  onClick={onViewResume}
+                  style={{
+                    fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+                    fontSize: "13px",
+                    fontWeight: "bold",
+                    letterSpacing: "2px",
+                    color: colors.coral,
+                    backgroundColor: "transparent",
+                    border: `2px solid ${colors.coral}`,
+                    padding: "11px 18px",
+                    cursor: "pointer",
+                    WebkitTapHighlightColor: "transparent",
+                  }}
+                >
+                  RÉSUMÉ
+                </button>
               </div>
             </div>
           </div>
@@ -6021,7 +6223,7 @@ export default function App() {
         onEyeClick={scrollToTop}
         onOpenWorkMenu={() => setWorkMenuOpen(true)}
       />
-      <ScrollIndicator hidden={currentPage === "about"} />
+      <ScrollIndicator hidden={currentPage !== "home"} />
 
       {isAdmin && (
         <div
@@ -6050,11 +6252,13 @@ export default function App() {
 
       <main style={{
         paddingTop: isAdmin ? "100px" : "64px",
-        paddingBottom: currentPage === "about" ? "0px" : "80px",
+        paddingBottom: currentPage === "home" ? "80px" : "0px",
         position: "relative",
         zIndex: 1
       }}>
-        {currentPage === "home" ? (
+        {currentPage === "resume" ? (
+          <ResumePage achievements={achievements} />
+        ) : currentPage === "home" ? (
           <HomePage
             animations={animations}
             isAdmin={isAdmin}
@@ -6087,6 +6291,7 @@ export default function App() {
             statement={customStatement}
             onEditStatement={handleEditStatement}
             onResetStatement={handleResetStatement}
+            onViewResume={() => { setCurrentPage("resume"); window.scrollTo({ top: 0 }); }}
             onEditBio={handleEditBio}
             onResetBio={handleResetBio}
           />
