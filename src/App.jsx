@@ -511,6 +511,9 @@ function RiveEyeLarge({ size = 180 }) {
 const portfolioData = {
   name: "ZACH FOSTER",
   tagline: "Animator & Motion Designer",
+  // Sits under the tagline so the eye above it has a reason, rather than
+  // leaving a visitor to guess why the whole site is watching them.
+  heroLine: "Everything here is made to be looked at.",
   email: "zachfosteraz@gmail.com",
   linkedin: "https://www.linkedin.com/in/quikdraw/",
   instagram: "https://www.instagram.com/quikdrawz/",
@@ -4048,6 +4051,23 @@ function HeroSection({ isAdmin, demoReelUrl, onEditDemoReel, onResetDemoReel, on
           {portfolioData.tagline.toUpperCase()}
         </p>
       </div>
+
+      <p
+        style={{
+          fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+          fontSize: isMobile ? "13px" : "15px",
+          fontStyle: "italic",
+          color: colors.cream,
+          opacity: 0.68,
+          letterSpacing: "0.5px",
+          textAlign: "center",
+          margin: isMobile ? "14px 0 0" : "18px 0 0",
+          maxWidth: "420px",
+          textShadow: "0 1px 4px rgba(0,0,0,0.6)",
+        }}
+      >
+        {portfolioData.heroLine}
+      </p>
 
       </div>
 
