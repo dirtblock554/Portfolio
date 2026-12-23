@@ -517,6 +517,8 @@ const portfolioData = {
   demoReelUrl: "https://www.youtube.com/embed/m1Cwt0VQ0ZU",
   about: {
     bio: "I'm Zach Foster, an animator and motion designer passionate about bringing ideas to life through movement. With a focus on storytelling and visual impact, I create animations that captivate and communicate.",
+    statement:
+      "Everything I make is meant to be looked at. Beauty in the eye of the beholder — my work only finishes when someone is watching it, so the eye felt like the honest thing to build the whole site around.\n\nIt's also a shape I can't leave alone. Bill Cipher, the all-seeing eye in old engravings, the evil eye hung up to turn a curse away — symbols that look back at you. I've borrowed that stare and set it in mid-century shapes: flat colour, hard geometry, starbursts and diamonds.",
     photoUrl: "/Self portrait.png",
   },
 };
@@ -5166,9 +5168,10 @@ function PortraitPlaceholder({ state }) {
 }
 
 // About Page
-function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhoto, bio, onEditBio, onResetBio }) {
+function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhoto, bio, onEditBio, onResetBio, statement, onEditStatement, onResetStatement }) {
   const displayPhotoUrl = photoUrl || portfolioData.about.photoUrl;
   const displayBio = bio || portfolioData.about.bio;
+  const displayStatement = statement || portfolioData.about.statement;
   const photoInputRef = useRef(null);
   // "loading" until the image reports back, so a new upload shows the
   // stand-in again rather than the previous photo.
@@ -5408,6 +5411,74 @@ function AboutPage({ isAdmin, photoUrl, photoUploading, onEditPhoto, onResetPhot
           </div>
         </div>
 
+        {/* Why there is an eye on every page. The motif is the first thing a
+            visitor notices and the last thing they'd guess the reason for. */}
+        <div style={{ width: "100%", maxWidth: "620px", margin: "48px auto 0", padding: "0 8px", boxSizing: "border-box" }}>
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "18px" }}>
+            <GeometricBorder width={120} color={colors.coral} />
+          </div>
+
+          <h3
+            style={{
+              fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+              fontSize: "clamp(18px, 4vw, 22px)",
+              fontWeight: "bold",
+              color: colors.coral,
+              letterSpacing: "6px",
+              textAlign: "center",
+              margin: "0 0 18px",
+            }}
+          >
+            THE EYE
+          </h3>
+
+          {/* The animated waves run behind this text, so it sits on its own
+              panel to stay readable — the same treatment the bio card gets. */}
+          <div
+            style={{
+              backgroundColor: "rgba(28, 28, 28, 0.72)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              border: `1px solid ${colors.coral}33`,
+              padding: "22px 20px",
+            }}
+          >
+            <p
+              style={{
+                fontFamily: "'Helvetica Neue', Helvetica, Arial, sans-serif",
+                fontSize: "15px",
+                lineHeight: 1.75,
+                color: colors.cream,
+                opacity: 0.92,
+                textAlign: "left",
+                whiteSpace: "pre-wrap",
+                margin: 0,
+              }}
+            >
+              {displayStatement}
+            </p>
+          </div>
+
+          {isAdmin && (
+            <div style={{ display: "flex", justifyContent: "center", gap: "8px", marginTop: "16px" }}>
+              <button
+                onClick={onEditStatement}
+                style={{ backgroundColor: colors.coral, color: colors.charcoal, border: "none", padding: "6px 12px", fontSize: "12px", fontWeight: "bold", cursor: "pointer" }}
+              >
+                EDIT
+              </button>
+              {statement && (
+                <button
+                  onClick={onResetStatement}
+                  style={{ backgroundColor: "transparent", color: colors.coral, border: `1px solid ${colors.coral}`, padding: "6px 12px", fontSize: "12px", fontWeight: "bold", cursor: "pointer" }}
+                >
+                  RESET
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
         <div style={{
           display: "flex",
           flexDirection: "column",
@@ -5520,6 +5591,7 @@ export default function App() {
   const [customPhotoPath, setCustomPhotoPath] = useState(null);
   const [customDemoReelUrl, setCustomDemoReelUrl] = useState(null);
   const [customBio, setCustomBio] = useState(null);
+  const [customStatement, setCustomStatement] = useState(null);
   const [photoUploading, setPhotoUploading] = useState(false);
 
   // Showcase content and navigation. galleries is an object keyed by category
@@ -5609,6 +5681,7 @@ export default function App() {
         if (data.photoPath !== undefined) setCustomPhotoPath(data.photoPath);
         if (data.demoReelUrl !== undefined) setCustomDemoReelUrl(data.demoReelUrl);
         if (data.bio !== undefined) setCustomBio(data.bio);
+        if (data.statement !== undefined) setCustomStatement(data.statement);
       }
     });
     
@@ -5651,6 +5724,7 @@ export default function App() {
       photoPath: customPhotoPath,
       demoReelUrl: customDemoReelUrl,
       bio: customBio,
+      statement: customStatement,
       ...changes,
     });
     if (!result.ok) window.alert(`Couldn't save settings.\n\n${result.message}`);
@@ -5737,6 +5811,22 @@ export default function App() {
     if (window.confirm("Reset to default bio?")) {
       setCustomBio(null);
       pushSettings({ bio: null });
+    }
+  };
+
+  const handleEditStatement = () => {
+    const current = customStatement || portfolioData.about.statement;
+    const next = window.prompt("Enter the visual-identity statement:", current);
+    if (next !== null && next.trim() !== "") {
+      setCustomStatement(next.trim());
+      pushSettings({ statement: next.trim() });
+    }
+  };
+
+  const handleResetStatement = () => {
+    if (window.confirm("Reset the statement to the default text?")) {
+      setCustomStatement(null);
+      pushSettings({ statement: null });
     }
   };
 
@@ -5974,6 +6064,9 @@ export default function App() {
             onEditPhoto={handleEditPhoto}
             onResetPhoto={handleResetPhoto}
             bio={customBio}
+            statement={customStatement}
+            onEditStatement={handleEditStatement}
+            onResetStatement={handleResetStatement}
             onEditBio={handleEditBio}
             onResetBio={handleResetBio}
           />
