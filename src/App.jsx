@@ -2025,10 +2025,13 @@ function AnimationCard({ animation, onClick, lightMode = false, isAdmin = false,
             color: lightMode ? colors.charcoal : colors.cream,
             margin: 0,
             letterSpacing: isMobile ? "0.5px" : "1px",
-            // Long titles would otherwise wrap to three lines in a half-width card
+            // Two lines rather than one: a single line with an ellipsis cut
+            // real titles down to "DRAGON PAYS …", while three lines would
+            // unbalance a half-width card.
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
             overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
           }}
         >
           {animation.title.toUpperCase()}
@@ -4407,9 +4410,12 @@ function GalleryCard({ entry, isAdmin, onEdit, onDelete, onClick }) {
             color: colors.charcoal,
             margin: 0,
             letterSpacing: "1px",
+            // Two lines, so titles like "Ether.Fi promotional video storyboard"
+            // are readable instead of cut to "ETHER.FI PRO…".
+            display: "-webkit-box",
+            WebkitLineClamp: 2,
+            WebkitBoxOrient: "vertical",
             overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
           }}
         >
           {entry.title.toUpperCase()}
